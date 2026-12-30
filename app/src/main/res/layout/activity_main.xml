@@ -294,7 +294,7 @@
         android:layout_height="wrap_content"
         android:minHeight="0dp"
         android:background="@color/surface_dark"
-        android:visibility="gone"
+        android:visibility="visible"
         android:paddingHorizontal="12dp"
         android:paddingVertical="10dp" />
 
