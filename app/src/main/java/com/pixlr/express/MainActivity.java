@@ -983,7 +983,6 @@ public class MainActivity extends AppCompatActivity {
         Transformer transformer = new Transformer.Builder(this)
                 .setVideoMimeType(MimeTypes.VIDEO_H264)
                 .setAudioMimeType(MimeTypes.AUDIO_AAC)
-                .setMaxDelayBetweenMuxerSamplesMs(120_000L)
                 .addListener(new Transformer.Listener() {
                     @Override
                     public void onCompleted(@NonNull Composition composition, @NonNull ExportResult exportResult) {
