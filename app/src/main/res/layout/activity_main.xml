@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg_dark">
+
+    <!-- Top App Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="12dp"
+        android:background="@color/surface_dark">
+
+        <TextView
+            android:id="@+id/tvAppTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Pro Video Editor"
+            android:textColor="@color/text_primary"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnUndo"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:gravity="center"
+            android:paddingHorizontal="10dp"
+            android:text="Undo"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp"
+            android:background="@drawable/bg_pill_dark"
+            android:layout_marginEnd="6dp" />
+
+        <TextView
+            android:id="@+id/btnRedo"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:gravity="center"
+            android:paddingHorizontal="10dp"
+            android:text="Redo"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp"
+            android:background="@drawable/bg_pill_dark"
+            android:layout_marginEnd="8dp" />
+
+        <TextView
+            android:id="@+id/btnExport"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:gravity="center"
+            android:paddingHorizontal="16dp"
+            android:text="Export"
+            android:textColor="@color/text_primary"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:background="@drawable/bg_pill_accent" />
+    </LinearLayout>
+
+    <!-- Preview Container -->
+    <FrameLayout
+        android:id="@+id/previewContainer"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="#FF050608">
+
+        <androidx.media3.ui.PlayerView
+            android:id="@+id/playerView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:use_controller="false"
+            app:resize_mode="fit" />
+
+        <!-- Live text overlay preview -->
+        <TextView
+            android:id="@+id/tvLiveOverlay"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_margin="20dp"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="4dp"
+            android:textColor="#FFFFFFFF"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:shadowColor="#CC000000"
+            android:shadowDx="2"
+            android:shadowDy="2"
+            android:shadowRadius="4"
+            android:visibility="gone" />
+
+        <!-- Empty State -->
+        <LinearLayout
+            android:id="@+id/emptyState"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:padding="28dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="🎬"
+                android:textSize="48sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Start a New Project"
+                android:textColor="@color/text_primary"
+                android:textSize="19sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Videos &amp; photos, 20+ FX, motion, fades, green screen, text &amp; MP4"
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp"
+                android:gravity="center" />
+
+            <Button
+                android:id="@+id/btnImportEmpty"
+                android:layout_width="wrap_content"
+                android:layout_height="46dp"
+                android:layout_marginTop="18dp"
+                android:text="+ Import Videos / Photos"
+                android:textAllCaps="false"
+                android:textSize="15sp"
+                android:backgroundTint="@color/accent"
+                android:textColor="@color/text_primary" />
+        </LinearLayout>
+
+        <!-- Small badge showing active ratio / green screen / filter -->
+        <TextView
+            android:id="@+id/tvStatusBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|start"
+            android:layout_margin="10dp"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="4dp"
+            android:textSize="11sp"
+            android:textColor="@color/accent_teal"
+            android:background="#B00D0E12"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <!-- Transport Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="12dp"
+        android:background="@color/surface_dark">
+
+        <TextView
+            android:id="@+id/tvTimeCurrent"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="00:00.0"
+            android:textColor="@color/text_primary"
+            android:textSize="12sp"
+            android:fontFamily="monospace" />
+
+        <TextView
+            android:id="@+id/btnSkipBack"
+            android:layout_width="38dp"
+            android:layout_height="34dp"
+            android:gravity="center"
+            android:text="⏪"
+            android:textSize="16sp"
+            android:background="?attr/selectableItemBackgroundBorderless" />
+
+        <TextView
+            android:id="@+id/btnPlayPause"
+            android:layout_width="44dp"
+            android:layout_height="34dp"
+            android:gravity="center"
+            android:text="▶"
+            android:textColor="@color/text_primary"
+            android:textSize="17sp"
+            android:background="@drawable/bg_pill_accent"
+            android:layout_marginHorizontal="6dp" />
+
+        <TextView
+            android:id="@+id/btnSkipFwd"
+            android:layout_width="38dp"
+            android:layout_height="34dp"
+            android:gravity="center"
+            android:text="⏩"
+            android:textSize="16sp"
+            android:background="?attr/selectableItemBackgroundBorderless" />
+
+        <TextView
+            android:id="@+id/tvTimeTotal"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="end"
+            android:text="00:00.0"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp"
+            android:fontFamily="monospace" />
+    </LinearLayout>
+
+    <!-- Scrubber Bar -->
+    <SeekBar
+        android:id="@+id/seekTimeline"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingVertical="4dp"
+        android:paddingHorizontal="12dp"
+        android:background="@color/surface_dark"
+        android:progressTint="@color/accent_teal"
+        android:thumbTint="@color/accent_teal" />
+
+    <!-- Multi-Clip Timeline Strip -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="88dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="#FF111319"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="6dp">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvTimeline"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:clipToPadding="false" />
+
+        <TextView
+            android:id="@+id/btnAddClip"
+            android:layout_width="46dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="6dp"
+            android:gravity="center"
+            android:text="+"
+            android:textColor="@color/text_primary"
+            android:textSize="26sp"
+            android:background="@drawable/bg_tool_btn" />
+    </LinearLayout>
+
+    <!-- Music Track Indicator -->
+    <LinearLayout
+        android:id="@+id/musicStrip"
+        android:layout_width="match_parent"
+        android:layout_height="26dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="12dp"
+        android:background="#FF181C2E"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tvMusicName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="♫ Background Music"
+            android:textColor="@color/accent_teal"
+            android:textSize="11sp"
+            android:singleLine="true"
+            android:ellipsize="end" />
+
+        <TextView
+            android:id="@+id/btnClearMusic"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="✕"
+            android:textColor="@color/danger"
+            android:textSize="12sp"
+            android:paddingHorizontal="8dp" />
+    </LinearLayout>
+
+    <!-- Contextual Tool Panel -->
+    <FrameLayout
+        android:id="@+id/panelContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="0dp"
+        android:background="@color/surface_dark"
+        android:visibility="gone"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="10dp" />
+
+    <!-- Bottom Tool Dock -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="68dp"
+        android:background="@color/surface_dark"
+        android:scrollbars="none"
+        android:paddingHorizontal="6dp">
+
+        <LinearLayout
+            android:id="@+id/toolDock"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:orientation="horizontal"
+            android:gravity="center_vertical" />
+    </HorizontalScrollView>
+
+</LinearLayout>
