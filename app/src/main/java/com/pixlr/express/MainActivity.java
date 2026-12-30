@@ -917,13 +917,28 @@ public class MainActivity extends AppCompatActivity {
         if (!outDir.exists()) outDir.mkdirs();
         File outFile = new File(outDir, "edit_" + System.currentTimeMillis() + ".mp4");
 
+        LinearLayout dlgLayout = new LinearLayout(this);
+        dlgLayout.setOrientation(LinearLayout.VERTICAL);
+        dlgLayout.setPadding(dp(20), dp(14), dp(20), dp(8));
+        TextView tvPct = new TextView(this);
+        tvPct.setText("Preparing...");
+        tvPct.setTextSize(14f);
+        dlgLayout.addView(tvPct);
         ProgressBar pb = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         pb.setMax(100);
-        pb.setPadding(dp(20), dp(16), dp(20), dp(8));
+        pb.setPadding(0, dp(10), 0, dp(4));
+        dlgLayout.addView(pb);
+
+        final Transformer[] transformerRef = new Transformer[1];
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle("Exporting MP4...")
-                .setView(pb)
+                .setView(dlgLayout)
                 .setCancelable(false)
+                .setNegativeButton("Cancel", (d, w) -> {
+                    if (transformerRef[0] != null) {
+                        transformerRef[0].cancel();
+                    }
+                })
                 .create();
         dialog.show();
 
@@ -932,7 +947,7 @@ public class MainActivity extends AppCompatActivity {
             MediaItem.Builder mb = new MediaItem.Builder().setUri(c.uri);
             if (c.isImage) {
                 mb.setImageDurationMs(c.getTrimmedDurationMs());
-            } else {
+            } else if (c.trimStartMs > 0L || (c.sourceDurationMs > 0L && c.trimEndMs < c.sourceDurationMs - 200L)) {
                 mb.setClippingConfiguration(
                         new MediaItem.ClippingConfiguration.Builder()
                                 .setStartPositionMs(c.trimStartMs)
@@ -967,26 +982,66 @@ public class MainActivity extends AppCompatActivity {
                 .addListener(new Transformer.Listener() {
                     @Override
                     public void onCompleted(@NonNull Composition composition, @NonNull ExportResult exportResult) {
-                        dialog.dismiss();
+                        if (!isFinishing() && !isDestroyed() && dialog.isShowing()) {
+                            dialog.dismiss();
+                        }
                         Uri saved = saveToGallery(outFile);
-                        new AlertDialog.Builder(MainActivity.this)
-                                .setTitle("Export Complete")
-                                .setMessage(saved != null ? "Saved to Movies/ProVideoEditor!" : "Saved to " + outFile.getAbsolutePath())
-                                .setPositiveButton("Share", (d, w) -> shareFile(outFile))
-                                .setNegativeButton("Close", null)
-                                .show();
+                        long sizeMbX10 = Math.round((outFile.length() / (1024.0 * 1024.0)) * 10.0);
+                        String sizeStr = (sizeMbX10 / 10.0) + " MB";
+                        if (!isFinishing() && !isDestroyed()) {
+                            new AlertDialog.Builder(MainActivity.this)
+                                    .setTitle("Export Complete")
+                                    .setMessage((saved != null
+                                            ? "Saved to Movies/ProVideoEditor/" + outFile.getName()
+                                            : "Saved to " + outFile.getAbsolutePath())
+                                            + "\nSize: " + sizeStr
+                                            + "\nDuration: " + TimelineAdapter.formatShort(exportResult.durationMs))
+                                    .setPositiveButton("Share", (d, w) -> shareFile(outFile))
+                                    .setNegativeButton("Close", null)
+                                    .show();
+                        }
                     }
 
                     @Override
                     public void onError(@NonNull Composition composition, @NonNull ExportResult exportResult,
                                         @NonNull ExportException exportException) {
-                        dialog.dismiss();
-                        Toast.makeText(MainActivity.this, "Export failed: " + exportException.getMessage(), Toast.LENGTH_LONG).show();
+                        if (!isFinishing() && !isDestroyed() && dialog.isShowing()) {
+                            dialog.dismiss();
+                        }
+                        StringBuilder info = new StringBuilder();
+                        info.append("Code: ").append(exportException.getErrorCodeName()).append("\n");
+                        info.append("Message: ").append(exportException.getMessage()).append("\n");
+                        Throwable cause = exportException.getCause();
+                        if (cause != null) {
+                            info.append("Cause: ").append(cause.getClass().getSimpleName())
+                                    .append(": ").append(cause.getMessage()).append("\n");
+                        }
+                        info.append("Partial file: ").append(outFile.exists() ? outFile.length() + " bytes" : "none");
+                        if (!isFinishing() && !isDestroyed()) {
+                            new AlertDialog.Builder(MainActivity.this)
+                                    .setTitle("Export Failed")
+                                    .setMessage(info.toString())
+                                    .setPositiveButton("Close", null)
+                                    .show();
+                        }
                     }
                 })
                 .build();
+        transformerRef[0] = transformer;
 
-        transformer.start(compBuilder.build(), outFile.getAbsolutePath());
+        try {
+            transformer.start(compBuilder.build(), outFile.getAbsolutePath());
+        } catch (Exception e) {
+            if (!isFinishing() && !isDestroyed() && dialog.isShowing()) {
+                dialog.dismiss();
+            }
+            new AlertDialog.Builder(MainActivity.this)
+                    .setTitle("Export Start Failed")
+                    .setMessage(e.getClass().getSimpleName() + ": " + e.getMessage())
+                    .setPositiveButton("Close", null)
+                    .show();
+            return;
+        }
 
         ProgressHolder holder = new ProgressHolder();
         Runnable poll = new Runnable() {
@@ -994,8 +1049,11 @@ public class MainActivity extends AppCompatActivity {
             public void run() {
                 if (!dialog.isShowing()) return;
                 int state = transformer.getProgress(holder);
-                if (state != Transformer.PROGRESS_STATE_NOT_STARTED) {
+                if (state == Transformer.PROGRESS_STATE_AVAILABLE) {
                     pb.setProgress(holder.progress);
+                    tvPct.setText("Progress: " + holder.progress + "%");
+                } else if (state == Transformer.PROGRESS_STATE_UNAVAILABLE) {
+                    tvPct.setText("Finalizing...");
                 }
                 handler.postDelayed(this, 250L);
             }
