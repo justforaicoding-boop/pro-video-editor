@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/clipRoot"
+    android:layout_width="112dp"
+    android:layout_height="match_parent"
+    android:layout_marginEnd="6dp"
+    android:background="@drawable/bg_clip_normal"
+    android:padding="2dp">
+
+    <ImageView
+        android:id="@+id/ivThumb"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:background="#FF1A1D26" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#44000000" />
+
+    <TextView
+        android:id="@+id/tvClipLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:layout_margin="4dp"
+        android:text="#1"
+        android:textColor="#FFFFFFFF"
+        android:textSize="10sp"
+        android:textStyle="bold"
+        android:background="#AA000000"
+        android:paddingHorizontal="4dp"
+        android:paddingVertical="1dp" />
+
+    <TextView
+        android:id="@+id/tvClipBadges"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:layout_margin="4dp"
+        android:textColor="@color/accent_teal"
+        android:textSize="9sp"
+        android:textStyle="bold"
+        android:background="#AA000000"
+        android:paddingHorizontal="3dp"
+        android:paddingVertical="1dp"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/tvClipDuration"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start"
+        android:layout_margin="4dp"
+        android:text="00:05.0"
+        android:textColor="#FFFFFFFF"
+        android:textSize="10sp"
+        android:fontFamily="monospace"
+        android:background="#AA000000"
+        android:paddingHorizontal="4dp"
+        android:paddingVertical="1dp" />
+
+</FrameLayout>
