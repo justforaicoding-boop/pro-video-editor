@@ -1,4 +1,4 @@
-package com.mendl.provideoeditor;
+package com.pixlr.express;
 
 import android.graphics.Color;
 import android.net.Uri;

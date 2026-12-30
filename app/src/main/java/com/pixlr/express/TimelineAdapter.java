@@ -1,4 +1,4 @@
-package com.mendl.provideoeditor;
+package com.pixlr.express;
 
 import android.content.Context;
 import android.graphics.Bitmap;

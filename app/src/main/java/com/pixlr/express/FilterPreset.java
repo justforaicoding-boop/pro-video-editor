@@ -1,4 +1,4 @@
-package com.mendl.provideoeditor;
+package com.pixlr.express;
 
 import androidx.annotation.NonNull;
 import androidx.media3.common.util.UnstableApi;

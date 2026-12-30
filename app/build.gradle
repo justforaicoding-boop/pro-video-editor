@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace 'com.mendl.provideoeditor'
+    namespace 'com.pixlr.express'
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.mendl.provideoeditor"
+        applicationId "com.pixlr.express"
         minSdk 24
         targetSdk 34
         versionCode 1

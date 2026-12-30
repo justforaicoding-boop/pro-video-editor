@@ -1,4 +1,4 @@
-package com.mendl.provideoeditor;
+package com.pixlr.express;
 
 import android.graphics.Typeface;
 import android.text.SpannableString;
