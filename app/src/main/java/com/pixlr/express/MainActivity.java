@@ -42,6 +42,7 @@ import androidx.media3.common.MediaItem;
 import androidx.media3.common.MimeTypes;
 import androidx.media3.common.Player;
 import androidx.media3.common.util.UnstableApi;
+import androidx.media3.effect.DebugTraceUtil;
 import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.transformer.Composition;
 import androidx.media3.transformer.EditedMediaItem;
@@ -976,9 +977,13 @@ public class MainActivity extends AppCompatActivity {
                         : ImmutableList.of(videoSeq)
         );
 
+        DebugTraceUtil.enableTracing = true;
+        DebugTraceUtil.reset();
+
         Transformer transformer = new Transformer.Builder(this)
                 .setVideoMimeType(MimeTypes.VIDEO_H264)
                 .setAudioMimeType(MimeTypes.AUDIO_AAC)
+                .setMaxDelayBetweenMuxerSamplesMs(120_000L)
                 .addListener(new Transformer.Listener() {
                     @Override
                     public void onCompleted(@NonNull Composition composition, @NonNull ExportResult exportResult) {
@@ -1017,6 +1022,13 @@ public class MainActivity extends AppCompatActivity {
                                     .append(": ").append(cause.getMessage()).append("\n");
                         }
                         info.append("Partial file: ").append(outFile.exists() ? outFile.length() + " bytes" : "none");
+                        try {
+                            String trace = DebugTraceUtil.generateTraceSummary();
+                            if (trace != null && !trace.isEmpty()) {
+                                String tail = trace.length() > 350 ? trace.substring(trace.length() - 350) : trace;
+                                info.append("\nTrace tail: ").append(tail);
+                            }
+                        } catch (Exception ignored) {}
                         if (!isFinishing() && !isDestroyed()) {
                             new AlertDialog.Builder(MainActivity.this)
                                     .setTitle("Export Failed")
